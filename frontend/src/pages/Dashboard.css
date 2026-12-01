@@ -1,0 +1,337 @@
+
+/* ================================
+   MAIN DASHBOARD LAYOUT
+================================ */
+
+.dashboard-layout {
+  min-height: 100vh;
+  display: flex;
+  background: #f8fafc;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.dashboard-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: #171b35;
+  color: white;
+  padding: 25px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-brand {
+  font-size: 25px;
+  font-weight: 800;
+  margin-bottom: 35px;
+  padding-left: 10px;
+}
+
+.sidebar-brand span {
+  color: #a5a3ff;
+}
+
+.new-chat-btn {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 9px;
+  background: #5b55ed;
+  color: white;
+  font-weight: 600;
+  margin-bottom: 30px;
+  cursor: pointer;
+}
+
+.sidebar-heading {
+  color: #a5adc5;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 10px 10px;
+}
+
+.sidebar-link {
+  padding: 12px;
+  border-radius: 8px;
+  color: #d7d9e8;
+  margin-bottom: 5px;
+  cursor: pointer;
+}
+
+.sidebar-link:hover {
+  background: #292e50;
+}
+
+.sidebar-profile {
+  margin-top: auto;
+  padding: 15px 10px;
+  border-top: 1px solid #343957;
+}
+
+.sidebar-profile p {
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.sidebar-profile small {
+  color: #a5adc5;
+  overflow-wrap: anywhere;
+}
+
+/* ================================
+   DASHBOARD MAIN CONTENT
+================================ */
+
+.dashboard-main {
+  flex: 1;
+  min-width: 0;
+  padding: 35px 45px;
+}
+
+.dashboard-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 65px;
+}
+
+.dashboard-topbar h2 {
+  font-size: 20px;
+}
+
+.dashboard-welcome {
+  max-width: 850px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.dashboard-welcome h1 {
+  font-size: clamp(27px, 4vw, 38px);
+  margin-bottom: 12px;
+  color: #172033;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-welcome h1 span {
+  color: #5b55ed;
+}
+
+.dashboard-welcome > p {
+  color: #64748b;
+  font-size: 16px;
+  line-height: 1.6;
+  margin-bottom: 40px;
+}
+
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  text-align: left;
+}
+
+.dashboard-card {
+  min-width: 0;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  padding: 22px;
+  transition: 0.2s;
+}
+
+.dashboard-card:hover {
+  border-color: #a5a0ff;
+  transform: translateY(-3px);
+}
+
+.dashboard-card h3 {
+  font-size: 16px;
+  margin-bottom: 9px;
+}
+
+.dashboard-card p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ================================
+   SIDEBAR BUTTON COLORS
+================================ */
+
+.dashboard-sidebar button.sidebar-link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px;
+  margin-bottom: 5px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #d7d9e8;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dashboard-sidebar button.sidebar-link:hover {
+  background: #292e50;
+  color: #ffffff;
+}
+
+.dashboard-sidebar button.sidebar-link svg {
+  color: #a5a3ff;
+  flex-shrink: 0;
+}
+
+.dashboard-sidebar .sidebar-profile button {
+  color: #ffffff;
+}
+
+/* ================================
+   TABLET RESPONSIVENESS
+================================ */
+
+@media (max-width: 1024px) {
+  .dashboard-main {
+    padding: 30px 25px;
+  }
+
+  .dashboard-topbar {
+    margin-bottom: 45px;
+  }
+}
+
+/* ================================
+   MOBILE RESPONSIVENESS
+================================ */
+
+@media (max-width: 768px) {
+
+  .dashboard-layout {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Hide desktop sidebar */
+  .dashboard-sidebar {
+    display: none;
+  }
+
+  /* Main content */
+  .dashboard-main {
+    width: 100%;
+    min-width: 0;
+    padding: 20px 16px 35px;
+  }
+
+  /* Top navigation */
+  .dashboard-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 45px;
+  }
+
+  .dashboard-topbar h2 {
+    font-size: 19px;
+    max-width: 50%;
+  }
+
+  .dashboard-topbar span {
+    font-size: 13px;
+    text-align: right;
+    max-width: 48%;
+  }
+
+  /* Welcome section */
+  .dashboard-welcome {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .dashboard-welcome h1 {
+    font-size: clamp(25px, 6vw, 32px);
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+
+  .dashboard-welcome > p {
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 30px;
+    padding: 0 4px;
+  }
+
+  /* Single-column cards */
+  .dashboard-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+    width: 100%;
+  }
+
+  .dashboard-card {
+    width: 100%;
+    min-width: 0;
+    padding: 20px;
+    transform: none;
+  }
+
+  .dashboard-card:hover {
+    transform: none;
+  }
+
+  .dashboard-card h3 {
+    font-size: 16px;
+  }
+
+  .dashboard-card p {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ================================
+   SMALL MOBILE SCREENS
+================================ */
+
+@media (max-width: 400px) {
+
+  .dashboard-main {
+    padding: 18px 12px 30px;
+  }
+
+  .dashboard-topbar {
+    gap: 8px;
+    margin-bottom: 38px;
+  }
+
+  .dashboard-topbar h2 {
+    font-size: 17px;
+  }
+
+  .dashboard-topbar span {
+    font-size: 12px;
+  }
+
+  .dashboard-welcome h1 {
+    font-size: 25px;
+  }
+
+  .dashboard-welcome > p {
+    font-size: 14px;
+  }
+
+  .dashboard-card {
+    padding: 17px;
+  }
+}

@@ -1,5 +1,6 @@
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.routes.document_routes import router as document_router
 from app.routes.auth_routes import router as auth_router
@@ -11,26 +12,28 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Register document routes
+# Allow React frontend to communicate with FastAPI
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(document_router)
-
-# Register authentication routes
 app.include_router(auth_router)
-
-# Register student chat routes
 app.include_router(chat_router)
 
 
 @app.get("/")
 def home():
-    return {
-        "message": "Welcome to CampusGPT API!",
-        "status": "Running"
-    }
+    return {"message": "Welcome to CampusGPT API!", "status": "Running"}
 
 
 @app.get("/health")
 def health_check():
-    return {
-        "status": "healthy"
-    }
+    return {"status": "healthy"}
