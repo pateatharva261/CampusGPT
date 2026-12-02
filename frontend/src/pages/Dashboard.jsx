@@ -1,6 +1,6 @@
 
 import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 
 import {
   MessageSquare,
@@ -16,6 +16,11 @@ import "./Dashboard.css";
 function Dashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const role = typeof user?.role === "string" ? user.role.trim().toLowerCase() : "";
+
+  if (role !== "student") {
+    return <Navigate to={role === "admin" ? "/admin" : "/login"} replace />;
+  }
 
   const handleLogout = () => {
     logout();
@@ -32,9 +37,9 @@ function Dashboard() {
       {/* Sidebar */}
       <aside className="dashboard-sidebar">
 
-        <div className="sidebar-brand">
+        <a className="sidebar-brand" href="/" target="_blank" rel="noopener noreferrer" aria-label="Open CampusGPT Student Dashboard in a new tab">
           Campus<span>GPT</span>
-        </div>
+        </a>
 
         <button
           className="new-chat-btn"
@@ -61,7 +66,10 @@ function Dashboard() {
           Learning Resources
         </button>
 
-        <button className="sidebar-link">
+        <button
+          className="sidebar-link"
+          onClick={() => navigate("/learning-resources")}
+        >
           <FileText size={17} />
           University Documents
         </button>
@@ -162,14 +170,24 @@ function Dashboard() {
             </div>
 
             {/* University Documents */}
-            <div className="dashboard-card">
+            <div
+              className="dashboard-card"
+              onClick={() => navigate("/learning-resources")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  navigate("/learning-resources");
+                }
+              }}
+            >
               <FileText size={25} color="#5b55ed" />
 
               <h3>University Documents</h3>
 
               <p>
-                Access information from uploaded
-                university PDF documents.
+                Access information from uploaded university PDF documents.
               </p>
             </div>
 

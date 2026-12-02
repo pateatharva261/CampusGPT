@@ -12,9 +12,9 @@ class RegisterRequest(BaseModel):
     full_name: str
     email: EmailStr
     password: str
-    university_id: str
-    college_id: str
-    department_id: str
+    university_name: str
+    college_name: str
+    department_name: str
 
 
 class LoginRequest(BaseModel):
@@ -36,9 +36,9 @@ def register_user(data: RegisterRequest):
             full_name=data.full_name,
             email=data.email,
             password=data.password,
-            university_id=data.university_id,
-            college_id=data.college_id,
-            department_id=data.department_id
+            university_name=data.university_name,
+            college_name=data.college_name,
+            department_name=data.department_name
         )
 
         return {
@@ -64,7 +64,7 @@ def login_user(data: LoginRequest):
     return result
 
 
-# Get Logged-in Student Details (Protected Route)
+# Get Logged-in User Details
 @router.get("/me")
 def get_logged_in_user(
     current_user: dict = Depends(get_current_user)
@@ -74,7 +74,7 @@ def get_logged_in_user(
         "full_name": current_user["full_name"],
         "email": current_user["email"],
         "role": current_user["role"],
-        "university_id": current_user["university_id"],
-        "college_id": current_user["college_id"],
-        "department_id": current_user["department_id"]
+        "university_name": current_user.get("university_name"),
+        "college_name": current_user.get("college_name"),
+        "department_name": current_user.get("department_name")
     }

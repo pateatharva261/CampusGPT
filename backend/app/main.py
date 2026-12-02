@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.routes.document_routes import router as document_router
 from app.routes.auth_routes import router as auth_router
 from app.routes.chat_routes import router as chat_router
+from app.routes.admin_routes import router as admin_router
 
 app = FastAPI(
     title="CampusGPT API",
@@ -27,6 +28,7 @@ app.add_middleware(
 app.include_router(document_router)
 app.include_router(auth_router)
 app.include_router(chat_router)
+app.include_router(admin_router)
 
 
 @app.get("/")

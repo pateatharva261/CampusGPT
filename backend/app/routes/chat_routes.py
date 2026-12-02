@@ -25,6 +25,16 @@ router = APIRouter(
 )
 
 
+def require_student(current_user: dict = Depends(get_current_user)):
+    """Keep the chat and personal history APIs student-only."""
+    if current_user.get("role") != "student":
+        raise HTTPException(
+            status_code=403,
+            detail="Only student accounts can access chat.",
+        )
+    return current_user
+
+
 # Cache models so they are not reloaded for every question
 @lru_cache(maxsize=1)
 def get_cached_embedding_model():
@@ -52,7 +62,7 @@ class RenameChatRequest(BaseModel):
 @router.post("/ask")
 def ask_question(
     data: ChatRequest,
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = Depends(require_student)
 ):
     question = data.question.strip()
 
@@ -135,7 +145,7 @@ def ask_question(
 
 @router.get("/sessions")
 def list_chat_sessions(
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = Depends(require_student)
 ):
     try:
         sessions = get_user_chat_sessions(current_user)
@@ -167,7 +177,7 @@ def list_chat_sessions(
 @router.get("/sessions/{session_id}/messages")
 def list_chat_messages(
     session_id: str,
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = Depends(require_student)
 ):
     try:
         messages = get_chat_messages(
@@ -211,7 +221,7 @@ def list_chat_messages(
 def rename_chat_session(
     session_id: str,
     data: RenameChatRequest,
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = Depends(require_student)
 ):
     try:
         update_chat_title(

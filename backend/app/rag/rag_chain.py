@@ -12,9 +12,8 @@ Rules:
 2. Do not invent university rules, percentages, dates, or requirements.
 3. If the answer is not available in the context, clearly say:
    "This information is not available in the uploaded documents."
-4. Give a simple and clear answer.
-5. Cite the source document and page number for factual statements.
-6. If multiple sources support the answer, mention all relevant sources.
+4. Give a simple and clear answer grounded only in the provided context.
+5. Do not include citations, source names, filenames, page numbers, or a source list.
 
 Context:
 {context}

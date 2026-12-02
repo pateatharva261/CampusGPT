@@ -15,7 +15,6 @@ import {
   Plus,
   MessageSquare,
   ArrowLeft,
-  FileText,
   LoaderCircle,
   Menu,
   X,
@@ -108,7 +107,6 @@ function Chat() {
         {
           role: "assistant",
           content: response.answer,
-          sources: response.sources || [],
         },
       ]);
 
@@ -147,7 +145,9 @@ function Chat() {
       >
 
         <div className="chat-brand">
-          Campus<span>GPT</span>
+          <a href="/" target="_blank" rel="noopener noreferrer" aria-label="Open CampusGPT Student Dashboard in a new tab">
+            Campus<span>GPT</span>
+          </a>
 
           <button
             className="mobile-close-btn"
@@ -162,11 +162,11 @@ function Chat() {
           className="chat-new-btn"
           onClick={startNewChat}
         >
-          <Plus size={18} /> New Chat
+          <Plus size={18} /> New chat
         </button>
 
         <p className="chat-sidebar-heading">
-          Recent Conversations
+          Recents
         </p>
 
         <div className="chat-session-list">
@@ -184,8 +184,9 @@ function Chat() {
                 sessionId === session.session_id ? "active" : ""
               }`}
               onClick={() => openSession(session.session_id)}
+              aria-current={sessionId === session.session_id ? "page" : undefined}
+              title={session.title}
             >
-              <MessageSquare size={16} />
               <span>{session.title}</span>
             </button>
           ))}
@@ -303,23 +304,6 @@ function Chat() {
                   </div>
                 ) : (
                   <p>{message.content}</p>
-                )}
-
-                {/* Source Documents */}
-                {message.sources?.length > 0 && (
-                  <div className="chat-sources">
-
-                    <strong>
-                      <FileText size={15} /> Sources
-                    </strong>
-
-                    {message.sources.map((source, sourceIndex) => (
-                      <div key={sourceIndex}>
-                        {source.document}, Page {source.page}
-                      </div>
-                    ))}
-
-                  </div>
                 )}
 
               </div>

@@ -1,6 +1,7 @@
 
 from pathlib import Path
 from uuid import uuid4
+import re
 
 from fastapi import (
     APIRouter,
@@ -8,12 +9,13 @@ from fastapi import (
     File,
     Form,
     HTTPException,
-    Depends
+    Depends,
 )
+from fastapi.responses import FileResponse
 
 from app.auth.dependencies import get_current_user
 
-from app.services.file_service import save_pdf
+from app.services.file_service import save_pdf, validate_uploaded_pdf
 from app.services.ingestion_service import ingest_document
 from app.services.document_service import (
     get_all_documents,
@@ -59,6 +61,71 @@ def check_document_access(document, user):
         )
 
 
+def get_active_pdf_path(document_id, user):
+    """Return a verified path for the active PDF, without exposing it."""
+    document = get_document_by_id(document_id)
+    check_document_access(document, user)
+
+    if document.get("document_status") != "active":
+        raise HTTPException(status_code=404, detail="Document not found.")
+
+    active_version = document.get("active_version")
+    version = next(
+        (
+            item for item in document.get("versions", [])
+            if item.get("version") == active_version
+            and item.get("status") == "active"
+        ),
+        None,
+    )
+    if not version or not version.get("file_path"):
+        raise HTTPException(status_code=404, detail="PDF file not found.")
+
+    project_root = Path(__file__).resolve().parents[3]
+    backend_root = project_root / "backend"
+    allowed_roots = (
+        backend_root / "uploads",
+        backend_root / "staging",
+        project_root / "uploads",
+        project_root / "staging",
+    )
+
+    try:
+        pdf_path = Path(version["file_path"]).resolve(strict=True)
+    except (OSError, RuntimeError, TypeError, ValueError):
+        raise HTTPException(status_code=404, detail="PDF file not found.")
+
+    if not pdf_path.is_file() or not any(
+        pdf_path.is_relative_to(root.resolve()) for root in allowed_roots
+    ):
+        raise HTTPException(status_code=404, detail="PDF file not found.")
+
+    if pdf_path.suffix.lower() != ".pdf":
+        raise HTTPException(status_code=404, detail="PDF file not found.")
+
+    try:
+        with pdf_path.open("rb") as pdf_file:
+            if pdf_file.read(5) != b"%PDF-":
+                raise HTTPException(status_code=404, detail="PDF file not found.")
+    except OSError:
+        raise HTTPException(status_code=404, detail="PDF file not found.")
+
+    # Uploads are stored with a random prefix; return a friendly, safe filename.
+    filename = re.sub(r"^[0-9a-fA-F]{32}_", "", pdf_path.name)
+    filename = Path(filename).name
+    return pdf_path, filename
+
+
+def pdf_response(document_id, current_user, disposition):
+    pdf_path, filename = get_active_pdf_path(document_id, current_user)
+    return FileResponse(
+        path=pdf_path,
+        media_type="application/pdf",
+        filename=filename,
+        content_disposition_type=disposition,
+        headers={"X-Content-Type-Options": "nosniff"},
+    )
+
 def format_datetime(value):
     if value is None:
         return None
@@ -79,13 +146,11 @@ async def upload_document(
     current_user: dict = Depends(get_current_user)
 ):
     require_admin(current_user)
+    file_path = None
+    ingestion_succeeded = False
 
     try:
-        if not file.filename or not file.filename.lower().endswith(".pdf"):
-            raise HTTPException(
-                status_code=400,
-                detail="Only PDF files are allowed."
-            )
+        await validate_uploaded_pdf(file)
 
         university_id = current_user["university_id"]
         college_id = current_user["college_id"]
@@ -108,21 +173,28 @@ async def upload_document(
             academic_year=academic_year,
             uploaded_by=current_user["email"]
         )
+        ingestion_succeeded = True
 
         return {
             "message": "Document uploaded successfully!",
             "document_id": document_id,
-            "file_path": file_path
         }
 
     except HTTPException:
         raise
 
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
     except Exception as error:
         raise HTTPException(
             status_code=500,
-            detail=f"Document upload failed: {str(error)}"
+            detail="Document upload failed. Please check the PDF and try again."
         )
+    finally:
+        await file.close()
+        if file_path and not ingestion_succeeded:
+            Path(file_path).unlink(missing_ok=True)
 
 
 # ==========================================
@@ -173,6 +245,21 @@ def list_documents(
 # 3. GET DOCUMENT DETAILS
 # ==========================================
 
+@router.get("/{document_id}/pdf", response_class=FileResponse)
+def view_document_pdf(
+    document_id: str,
+    current_user: dict = Depends(get_current_user),
+):
+    return pdf_response(document_id, current_user, "inline")
+
+
+@router.get("/{document_id}/download", response_class=FileResponse)
+def download_document_pdf(
+    document_id: str,
+    current_user: dict = Depends(get_current_user),
+):
+    return pdf_response(document_id, current_user, "attachment")
+
 @router.get("/{document_id}")
 def get_document_details(
     document_id: str,
@@ -220,6 +307,9 @@ def get_document_versions(
         document = get_document_by_id(document_id)
 
         check_document_access(document, current_user)
+
+        if document.get("document_status") != "active":
+            raise HTTPException(status_code=404, detail="Document not found.")
 
         versions = []
 
@@ -297,22 +387,20 @@ def delete_document(
 async def upload_new_version(
     document_id: str,
     file: UploadFile = File(...),
+    academic_year: str | None = Form(default=None),
     current_user: dict = Depends(get_current_user)
 ):
     require_admin(current_user)
 
     file_path = None
+    version_update_succeeded = False
 
     try:
         document = get_document_by_id(document_id)
 
         check_document_access(document, current_user)
 
-        if not file.filename or not file.filename.lower().endswith(".pdf"):
-            raise HTTPException(
-                status_code=400,
-                detail="Only PDF files are allowed."
-            )
+        await validate_uploaded_pdf(file)
 
         staging_folder = Path("staging")
         staging_folder.mkdir(parents=True, exist_ok=True)
@@ -324,13 +412,14 @@ async def upload_new_version(
             while content := await file.read(1024 * 1024):
                 destination.write(content)
 
-        await file.close()
-
-        return update_document_version(
+        result = update_document_version(
             document_id=document_id,
             new_file_path=str(file_path),
-            uploaded_by=current_user["email"]
+            uploaded_by=current_user["email"],
+            academic_year=academic_year,
         )
+        version_update_succeeded = True
+        return result
 
     except HTTPException:
         raise
@@ -344,5 +433,9 @@ async def upload_new_version(
     except Exception as error:
         raise HTTPException(
             status_code=500,
-            detail=f"Version update failed: {str(error)}"
+            detail="Version update failed. Please check the PDF and try again."
         )
+    finally:
+        await file.close()
+        if file_path and not version_update_succeeded:
+            file_path.unlink(missing_ok=True)

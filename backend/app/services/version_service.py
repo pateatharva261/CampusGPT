@@ -17,7 +17,8 @@ from app.rag.vector_store import (
 def update_document_version(
     document_id,
     new_file_path,
-    uploaded_by
+    uploaded_by,
+    academic_year=None,
 ):
     db = get_database()
 
@@ -46,7 +47,7 @@ def update_document_version(
     college_id = document.get("college_id", "default_college")
     department_id = document.get("department_id", "general")
     category = document.get("category", "general")
-    academic_year = document.get("academic_year", "2026-2027")
+    academic_year = academic_year or document.get("academic_year", "2026-2027")
 
     embedding_model = get_embedding_model()
     vector_store = load_vector_store(embedding_model)
@@ -139,6 +140,7 @@ def update_document_version(
                 "$set": {
                     "versions": updated_versions,
                     "active_version": new_version,
+                    "academic_year": academic_year,
                     "updated_at": datetime.now(timezone.utc)
                 }
             }

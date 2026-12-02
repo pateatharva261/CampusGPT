@@ -22,10 +22,13 @@
 }
 
 .sidebar-brand {
+  display: block;
   font-size: 25px;
   font-weight: 800;
   margin-bottom: 35px;
   padding-left: 10px;
+  color: white;
+  text-decoration: none;
 }
 
 .sidebar-brand span {

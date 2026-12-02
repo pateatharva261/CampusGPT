@@ -57,7 +57,7 @@ function Register() {
     <div className="register-page">
       <div className="register-card">
         <div className="register-brand">
-          <h1>CampusGPT</h1>
+          <h1><a href="/" target="_blank" rel="noopener noreferrer">CampusGPT</a></h1>
           <p>Your University Knowledge Assistant</p>
         </div>
 
@@ -72,6 +72,7 @@ function Register() {
             placeholder="Full Name"
             value={formData.full_name}
             onChange={handleChange}
+            autoComplete="name"
             required
           />
 
@@ -81,6 +82,7 @@ function Register() {
             placeholder="Email Address"
             value={formData.email}
             onChange={handleChange}
+            autoComplete="email"
             required
           />
 
@@ -91,6 +93,7 @@ function Register() {
             value={formData.password}
             onChange={handleChange}
             minLength={8}
+            autoComplete="new-password"
             required
           />
 

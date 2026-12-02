@@ -34,7 +34,7 @@ function Login() {
     <div className="login-page">
       <div className="login-card">
         <div className="login-brand">
-          <h1>CampusGPT</h1>
+          <h1><a href="/" target="_blank" rel="noopener noreferrer">CampusGPT</a></h1>
           <p>Your University Knowledge Assistant</p>
         </div>
 
@@ -43,9 +43,11 @@ function Login() {
           Sign in to continue to your account.
         </p>
 
-        <form className="login-form" onSubmit={handleSubmit}>
+        <form className="login-form" onSubmit={handleSubmit} autoComplete="on">
           <input
             type="email"
+            name="email"
+            autoComplete="username"
             placeholder="Email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -54,6 +56,8 @@ function Login() {
 
           <input
             type="password"
+            name="password"
+            autoComplete="current-password"
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

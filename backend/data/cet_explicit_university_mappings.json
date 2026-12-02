@@ -1,0 +1,578 @@
+{
+  "source_pdf": "cet cutoff 2025.pdf",
+  "total_college_codes_detected": 371,
+  "unambiguous_explicit_university_mappings": 89,
+  "no_university_mapping_or_not_unambiguous": 282,
+  "explicit_university_labels": [
+    "Dr. Babasaheb Ambedkar Marathwada University",
+    "Gondwana University",
+    "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+    "Mumbai University",
+    "Punyashlok Ahilyadevi Holkar Solapur University",
+    "Rashtrasant Tukadoji Maharaj Nagpur University",
+    "Sant Gadge Baba Amravati University",
+    "Savitribai Phule Pune University",
+    "Shivaji University",
+    "Swami Ramanand Teerth Marathwada University, Nanded"
+  ],
+  "autonomous_only_college_codes": [
+    "02114",
+    "02134",
+    "04138",
+    "04193",
+    "05106",
+    "05170",
+    "05172",
+    "06217",
+    "06223",
+    "06269",
+    "06304",
+    "06305",
+    "06317",
+    "06545",
+    "06644",
+    "06756"
+  ],
+  "mixed_autonomous_and_university_codes": {
+    "02508": [
+      "Autonomous Institute",
+      "Swami Ramanand Teerth Marathwada University, Nanded"
+    ]
+  },
+  "mappings": [
+    {
+      "college_code": "01012",
+      "college_name": "Government College of Engineering,Yavatmal",
+      "university_name_source": "Sant Gadge Baba Amravati University",
+      "source_pages": "6;7;8;9;10"
+    },
+    {
+      "college_code": "02015",
+      "college_name": "PURANMAL LAHOTI GOVERNMENT INSTITUTE OF ENGINEERING AND TECHNOLOGY, LATUR",
+      "university_name_source": "Swami Ramanand Teerth Marathwada University, Nanded",
+      "source_pages": "76;77"
+    },
+    {
+      "college_code": "02111",
+      "college_name": "Everest Education Society, Group of Institutions (Integrated Campus), Ohar",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "84;85;86;87"
+    },
+    {
+      "college_code": "02112",
+      "college_name": "Shree Yash Pratishthan, Shreeyash College of Engineering and Technology, Aurangabad",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "88;89;90;91;92;93"
+    },
+    {
+      "college_code": "02116",
+      "college_name": "Matoshri Pratishan's Group of Institutions (Integrated Campus), Kupsarwadi , Nanded",
+      "university_name_source": "Swami Ramanand Teerth Marathwada University, Nanded",
+      "source_pages": "100;101;102;103;104;105"
+    },
+    {
+      "college_code": "02127",
+      "college_name": "Mahatma Gandhi Missions College of Engineering, Hingoli Rd, Nanded.",
+      "university_name_source": "Swami Ramanand Teerth Marathwada University, Nanded",
+      "source_pages": "106;107;108;109;110;111"
+    },
+    {
+      "college_code": "02129",
+      "college_name": "M.S. Bidve Engineering College, Latur",
+      "university_name_source": "Swami Ramanand Teerth Marathwada University, Nanded",
+      "source_pages": "112;113;114;115;116"
+    },
+    {
+      "college_code": "02130",
+      "college_name": "Terna Public Charitable Trust's College of Engineering, Osmanabad",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "117;118;119;120"
+    },
+    {
+      "college_code": "02131",
+      "college_name": "Shree Tuljabhavani College of Engineering, Tuljapur",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "121;122;123"
+    },
+    {
+      "college_code": "02133",
+      "college_name": "Mahatma Basaweshwar Education Society's College of Engineering, Ambejogai",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "124;125;126;127"
+    },
+    {
+      "college_code": "02135",
+      "college_name": "Hi-Tech Institute of Technology, Aurangabad",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "130;131;132"
+    },
+    {
+      "college_code": "02136",
+      "college_name": "Aditya Engineering College , Beed",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "133;134;135;136;137"
+    },
+    {
+      "college_code": "02138",
+      "college_name": "Matsyodari Shikshan Sansatha's College of Engineering and Technology, Jalna",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "139;140;141"
+    },
+    {
+      "college_code": "02189",
+      "college_name": "Vishweshwarayya Institute Of Engineering And Technology, Almala, Tq. Ausa, Dist. Latur",
+      "university_name_source": "Swami Ramanand Teerth Marathwada University, Nanded",
+      "source_pages": "143;144"
+    },
+    {
+      "college_code": "02250",
+      "college_name": "Aurangabad College of Engineering,  Naygaon Savangi, Aurangabad",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "145;146;147;148;149;150"
+    },
+    {
+      "college_code": "02252",
+      "college_name": "Marathwada Shikshan Prasarak Mandal's Shri Shivaji Institute of Engineering and Management Studies, Parbhani",
+      "university_name_source": "Swami Ramanand Teerth Marathwada University, Nanded",
+      "source_pages": "151;152"
+    },
+    {
+      "college_code": "02254",
+      "college_name": "Vilasrao Deshmukh Foundation Group of Institutions, Latur",
+      "university_name_source": "Swami Ramanand Teerth Marathwada University, Nanded",
+      "source_pages": "153;154;155"
+    },
+    {
+      "college_code": "02282",
+      "college_name": "Mitthulalji Sarada Institute Of Technology, Nalwandi Road, Beed",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "156"
+    },
+    {
+      "college_code": "02522",
+      "college_name": "STMEI's Sandipani Technical Campus-Faculty of Engineering, Latur.",
+      "university_name_source": "Swami Ramanand Teerth Marathwada University, Nanded",
+      "source_pages": "164;165"
+    },
+    {
+      "college_code": "02533",
+      "college_name": "CSMSS Chh. Shahu College of Engineering, Aurangabad",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "166;167;168;169;170;171;172"
+    },
+    {
+      "college_code": "02634",
+      "college_name": "Eaglewood Polytechnic Institute, A.P Phulepimpalgaon",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "173"
+    },
+    {
+      "college_code": "02637",
+      "college_name": "Jijau Institute of Engineering Technology and Management, Khandgaon (Bendri), Taluka Naigaon, District Nanded",
+      "university_name_source": "Swami Ramanand Teerth Marathwada University, Nanded",
+      "source_pages": "174;175"
+    },
+    {
+      "college_code": "02641",
+      "college_name": "Dr. V.K. Patil College of Engineering & Technology",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "176;177;178"
+    },
+    {
+      "college_code": "02758",
+      "college_name": "Sant Eknath College of Engineering",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "183;184"
+    },
+    {
+      "college_code": "02770",
+      "college_name": "Shetkari Shikshan Prasarak Mandal's Mahesh Institute of Engineering and Technology , Ashti",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "185"
+    },
+    {
+      "college_code": "02771",
+      "college_name": "Amolak College of Engineering Kada",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "186"
+    },
+    {
+      "college_code": "02772",
+      "college_name": "JSPM College of Engineering, Latur",
+      "university_name_source": "Swami Ramanand Teerth Marathwada University, Nanded",
+      "source_pages": "187;188;189;190"
+    },
+    {
+      "college_code": "02779",
+      "college_name": "NKSPT INSTITUTE OF ENGINEERING AND TECHNOLOGY PATHIKAR CAMPUS",
+      "university_name_source": "Dr. Babasaheb Ambedkar Marathwada University",
+      "source_pages": "195;196"
+    },
+    {
+      "college_code": "03025",
+      "college_name": "Svkm's Shri Bhagubhai Mafatlal Polytechnic & College of Engineering",
+      "university_name_source": "Mumbai University",
+      "source_pages": "201;202"
+    },
+    {
+      "college_code": "03042",
+      "college_name": "Loknete Shamrao Peje Government College of Engineering, Ratnagiri",
+      "university_name_source": "Mumbai University",
+      "source_pages": "210;211;212;213"
+    },
+    {
+      "college_code": "03723",
+      "college_name": "Navjeevan Education Society's College of Engineering",
+      "university_name_source": "Mumbai University",
+      "source_pages": "441;442;443;444;445"
+    },
+    {
+      "college_code": "03726",
+      "college_name": "Imperial College of Engineering",
+      "university_name_source": "Mumbai University",
+      "source_pages": "451;452;453;454"
+    },
+    {
+      "college_code": "04135",
+      "college_name": "Amar Seva Mandal's Shree Govindrao Vanjari College of Engineering &  Technology, Nagpur",
+      "university_name_source": "Rashtrasant Tukadoji Maharaj Nagpur University",
+      "source_pages": "488;489;490;491;492;493"
+    },
+    {
+      "college_code": "04141",
+      "college_name": "Shriram Gram Vikas Shikshan Sanstha, Vilasrao Deshmukh College of Engineering and Technology, Nagpur",
+      "university_name_source": "Rashtrasant Tukadoji Maharaj Nagpur University",
+      "source_pages": "501;502;503"
+    },
+    {
+      "college_code": "04163",
+      "college_name": "Rajiv Gandhi College of Engineering Research & Technology  Chandrapur",
+      "university_name_source": "Gondwana University",
+      "source_pages": "523;524;525;526"
+    },
+    {
+      "college_code": "04181",
+      "college_name": "Swaminarayan Siddhanta Institute Of Technology, Nagpur",
+      "university_name_source": "Rashtrasant Tukadoji Maharaj Nagpur University",
+      "source_pages": "545;546;547"
+    },
+    {
+      "college_code": "04188",
+      "college_name": "Krushi Jivan Vikas Pratishthan, Ballarpur Institute of Technology, Mouza Bamni",
+      "university_name_source": "Gondwana University",
+      "source_pages": "548;549;550"
+    },
+    {
+      "college_code": "04190",
+      "college_name": "M.D. Yergude Memorial Shikshan Prasarak Mandal's Shri Sai College of Engineering & Technology, Bhadrawati",
+      "university_name_source": "Gondwana University",
+      "source_pages": "551"
+    },
+    {
+      "college_code": "04649",
+      "college_name": "Bajaj Institute of Technology, Wardha",
+      "university_name_source": "Rashtrasant Tukadoji Maharaj Nagpur University",
+      "source_pages": "576;577"
+    },
+    {
+      "college_code": "04679",
+      "college_name": "Karanjekar College of Engineering & Management, Sakoli",
+      "university_name_source": "Rashtrasant Tukadoji Maharaj Nagpur University",
+      "source_pages": "578;579"
+    },
+    {
+      "college_code": "04703",
+      "college_name": "Somayya Institute of Technology,  Chandrapur",
+      "university_name_source": "Gondwana University",
+      "source_pages": "580;581;582;583;584"
+    },
+    {
+      "college_code": "05103",
+      "college_name": "Shri Shivaji Vidya Prasarak Sanstha's Late Bapusaheb Shivaji Rao Deore College of Engineering,Dhule",
+      "university_name_source": "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+      "source_pages": "590;591;592"
+    },
+    {
+      "college_code": "05164",
+      "college_name": "P.S.G.V.P. Mandal's D.N. Patel College of Engineering, Shahada, Dist. Nandurbar",
+      "university_name_source": "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+      "source_pages": "644"
+    },
+    {
+      "college_code": "05168",
+      "college_name": "T.M.E. Society's J.T.Mahajan College of Engineering, Faizpur",
+      "university_name_source": "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+      "source_pages": "645"
+    },
+    {
+      "college_code": "05171",
+      "college_name": "Godavari Foundation's Godavari College Of Engineering,  Jalgaon",
+      "university_name_source": "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+      "source_pages": "650;651;652;653"
+    },
+    {
+      "college_code": "05223",
+      "college_name": "SMT. SHARCHCHANDRIKA SURESH PATIL INSTITUTE OF TECHNOLOGY (ENGINEERING & POLYTECHNIC), CHOPDA",
+      "university_name_source": "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+      "source_pages": "677"
+    },
+    {
+      "college_code": "05244",
+      "college_name": "MET's Institute of Technology Polytechnic, Bhujbal Knowledge City, Adgaon Nashik",
+      "university_name_source": "Savitribai Phule Pune University",
+      "source_pages": "678"
+    },
+    {
+      "college_code": "05249",
+      "college_name": "Trimurti Shikshan Prasarak Mandal, Trimurti Institute Of Technology, Paladhi Bk, Jalgaon",
+      "university_name_source": "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+      "source_pages": "679"
+    },
+    {
+      "college_code": "05256",
+      "college_name": "Matoshri Aasarabai Institute of Technology and Research Centre",
+      "university_name_source": "Savitribai Phule Pune University",
+      "source_pages": "680;681;682"
+    },
+    {
+      "college_code": "05263",
+      "college_name": "Matoshri Education Soceity, Matoshri Institute Of Technology, Dhanore, Nashik",
+      "university_name_source": "Savitribai Phule Pune University",
+      "source_pages": "683;684;685"
+    },
+    {
+      "college_code": "05365",
+      "college_name": "Vardhaman Education & Welfare Society, Ahinsa Institute of Technology, Post. Dondaicha,  Dhule",
+      "university_name_source": "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+      "source_pages": "699"
+    },
+    {
+      "college_code": "05370",
+      "college_name": "Kedareshwar Gramin Vikas Pratishthan, Samajbhushan Eknathrao Dhakane  College, of Engineering, Shevgaon",
+      "university_name_source": "Savitribai Phule Pune University",
+      "source_pages": "700"
+    },
+    {
+      "college_code": "05395",
+      "college_name": "Ashok Institute of Engineering & Technology",
+      "university_name_source": "Savitribai Phule Pune University",
+      "source_pages": "719"
+    },
+    {
+      "college_code": "05396",
+      "college_name": "College of Engineering and Technology ,North Maharashtra Knowledge City, Jalgaon",
+      "university_name_source": "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+      "source_pages": "720;721"
+    },
+    {
+      "college_code": "05414",
+      "college_name": "Nikam Institute of Technology(Polytechnic),Dhule",
+      "university_name_source": "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+      "source_pages": "743"
+    },
+    {
+      "college_code": "05433",
+      "college_name": "R.C. Patel College of Engineering and Polytechnic, Shirpur",
+      "university_name_source": "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+      "source_pages": "749;750;751;752"
+    },
+    {
+      "college_code": "05497",
+      "college_name": "P.G. College of Engineering & Technology, Nandurbar",
+      "university_name_source": "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+      "source_pages": "753"
+    },
+    {
+      "college_code": "05509",
+      "college_name": "Shri Swami Samarth Institute of Management and Technology, Malwadi-Bota",
+      "university_name_source": "Savitribai Phule Pune University",
+      "source_pages": "754"
+    },
+    {
+      "college_code": "05513",
+      "college_name": "MKD Institute of Technology, Nadurbar",
+      "university_name_source": "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+      "source_pages": "755"
+    },
+    {
+      "college_code": "05545",
+      "college_name": "Shri Vile Parle Kelavani Mandal's College of Engineering, Shirpur",
+      "university_name_source": "Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon",
+      "source_pages": "756;757;758;759"
+    },
+    {
+      "college_code": "05597",
+      "college_name": "VAMANRAO ITHAPE COLLEGE OF ENGINEERING AND MANAGEMENT",
+      "university_name_source": "Savitribai Phule Pune University",
+      "source_pages": "760;761"
+    },
+    {
+      "college_code": "06036",
+      "college_name": "Government College of Engineering, Kolhapur",
+      "university_name_source": "Shivaji University",
+      "source_pages": "778;779;780;781;782"
+    },
+    {
+      "college_code": "06219",
+      "college_name": "KSGBS's Bharat- Ratna Indira Gandhi College of Engineering, Kegaon, Solapur",
+      "university_name_source": "Punyashlok Ahilyadevi Holkar Solapur University",
+      "source_pages": "883;884;885;886"
+    },
+    {
+      "college_code": "06270",
+      "college_name": "Rayat Shikshan Sanstha's Karmaveer Bhaurao Patil College of Engineering, Satara",
+      "university_name_source": "Shivaji University",
+      "source_pages": "907;908;909;910"
+    },
+    {
+      "college_code": "06308",
+      "college_name": "Shanti Education Society, A.G. Patil Institute of Technology, Soregaon, Solapur(North)",
+      "university_name_source": "Punyashlok Ahilyadevi Holkar Solapur University",
+      "source_pages": "967;968;969;970"
+    },
+    {
+      "college_code": "06313",
+      "college_name": "Jaywant College of Engineering & Polytechnic , Kille Macchindragad Tal. Walva District- Sangali",
+      "university_name_source": "Shivaji University",
+      "source_pages": "977;978;979"
+    },
+    {
+      "college_code": "06315",
+      "college_name": "Sanjeevan Group of Institutions",
+      "university_name_source": "Shivaji University",
+      "source_pages": "980;981;982;983;984"
+    },
+    {
+      "college_code": "06321",
+      "college_name": "Vidya Vikas Pratishthan Institute of Engineering and Technology, Solapur",
+      "university_name_source": "Punyashlok Ahilyadevi Holkar Solapur University",
+      "source_pages": "997;998;999"
+    },
+    {
+      "college_code": "06326",
+      "college_name": "Karmayogi Institute of Technology",
+      "university_name_source": "Punyashlok Ahilyadevi Holkar Solapur University",
+      "source_pages": "1016;1017;1018"
+    },
+    {
+      "college_code": "06402",
+      "college_name": "NEW INSTITUTE OF TECHNOLOGY,KOLHAPUR",
+      "university_name_source": "Shivaji University",
+      "source_pages": "1019;1020;1021;1022"
+    },
+    {
+      "college_code": "06444",
+      "college_name": "Shriram Institute Of Engineering & Technology, (Poly), Paniv",
+      "university_name_source": "Punyashlok Ahilyadevi Holkar Solapur University",
+      "source_pages": "1023"
+    },
+    {
+      "college_code": "06466",
+      "college_name": "Shree Santkrupa Shikshan Sanstha, Shree Santkrupa Institute Of Engineering & Technology, Karad",
+      "university_name_source": "Shivaji University",
+      "source_pages": "1024;1025"
+    },
+    {
+      "college_code": "06468",
+      "college_name": "Swami Vivekananda Shikshan Sanstha, Dr. Bapuji Salunkhe Institute Of Engineering & Technology,Kolhapur",
+      "university_name_source": "Shivaji University",
+      "source_pages": "1029;1030"
+    },
+    {
+      "college_code": "06714",
+      "college_name": "APPASAHEB ALIAS SA.RE.PATIL INSTITUTE OF TECHNOLOGY, Dattanagar  Tal-Shirol, Dist Kolhapur",
+      "university_name_source": "Shivaji University",
+      "source_pages": "1085;1086;1087"
+    },
+    {
+      "college_code": "06715",
+      "college_name": "Babasaheb Phadtare Engineering & Technology Kalamb-Walchandnagar Tal Indapur Dist Pune",
+      "university_name_source": "Savitribai Phule Pune University",
+      "source_pages": "1088;1089"
+    },
+    {
+      "college_code": "06757",
+      "college_name": "Yashoda Technical Campus, Wadhe, Satara.",
+      "university_name_source": "Shivaji University",
+      "source_pages": "1102;1103;1104;1105;1106;1107;1108"
+    },
+    {
+      "college_code": "06762",
+      "college_name": "Nanasaheb Mahadik College of Engineering,Walwa, Sangli.",
+      "university_name_source": "Shivaji University",
+      "source_pages": "1117;1118;1119;1120"
+    },
+    {
+      "college_code": "06766",
+      "college_name": "Phaltan Education Society's College of Engineering Thakurki Tal- Phaltan Dist-Satara",
+      "university_name_source": "Shivaji University",
+      "source_pages": "1121;1122;1123"
+    },
+    {
+      "college_code": "06781",
+      "college_name": "Bhagwant Institute of Technology, Barshi",
+      "university_name_source": "Punyashlok Ahilyadevi Holkar Solapur University",
+      "source_pages": "1149"
+    },
+    {
+      "college_code": "06782",
+      "college_name": "Sahakar Maharshee Shankarrao Mohite Patil Institute of Technology & Research, Akluj",
+      "university_name_source": "Punyashlok Ahilyadevi Holkar Solapur University",
+      "source_pages": "1150;1151"
+    },
+    {
+      "college_code": "06797",
+      "college_name": "Dnyanshree Institute Engineering and Technology, Satara",
+      "university_name_source": "Shivaji University",
+      "source_pages": "1163;1164;1165"
+    },
+    {
+      "college_code": "06799",
+      "college_name": "Shivganga Charitable Trust, Sangli Vishveshwarya Technical Campus, Faculty of Diploma Engineering, Patgaon, Miraj",
+      "university_name_source": "Shivaji University",
+      "source_pages": "1166"
+    },
+    {
+      "college_code": "06811",
+      "college_name": "Sanjay Ghodawat Institute",
+      "university_name_source": "Shivaji University",
+      "source_pages": "1176;1177;1178;1179"
+    },
+    {
+      "college_code": "06938",
+      "college_name": "Shree Siddheshwar Women's College Of Engineering Solapur.",
+      "university_name_source": "Punyashlok Ahilyadevi Holkar Solapur University",
+      "source_pages": "1198;1199;1200;1201"
+    },
+    {
+      "college_code": "16121",
+      "college_name": "Shri. Anandrao Abitkar College of Engineering, Pal",
+      "university_name_source": "Shivaji University",
+      "source_pages": "1211;1212;1213;1214"
+    },
+    {
+      "college_code": "16351",
+      "college_name": "Vidya Niketan Institute of Engineering & Technology, Lakhewadi",
+      "university_name_source": "Savitribai Phule Pune University",
+      "source_pages": "1215;1216;1217;1218"
+    },
+    {
+      "college_code": "16352",
+      "college_name": "Yashoda Mahadeo Kakade College of Engineering, Talegaon",
+      "university_name_source": "Savitribai Phule Pune University",
+      "source_pages": "1219;1220;1221;1222"
+    },
+    {
+      "college_code": "16354",
+      "college_name": "DNYANVILAS COLLEGE OF ENGINEERING",
+      "university_name_source": "Savitribai Phule Pune University",
+      "source_pages": "1223;1224;1225;1226"
+    },
+    {
+      "college_code": "16357",
+      "college_name": "MES MUKUNDDAS LOHIA COLLEGE OF ENGINEERING",
+      "university_name_source": "Savitribai Phule Pune University",
+      "source_pages": "1231;1232"
+    }
+  ]
+}

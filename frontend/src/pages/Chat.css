@@ -35,6 +35,11 @@
   margin-bottom: 28px;
 }
 
+.chat-brand a {
+  color: white;
+  text-decoration: none;
+}
+
 .chat-brand span {
   color: #a5a3ff;
 }
@@ -42,25 +47,30 @@
 .chat-new-btn {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 9px;
   width: 100%;
-  padding: 13px;
+  padding: 12px;
   border: none;
   border-radius: 9px;
-  background: #5b55ed;
-  color: white;
-  font-weight: 600;
-  margin-bottom: 28px;
+  background: transparent;
+  color: #e4e7f2;
+  font-weight: 500;
+  margin-bottom: 17px;
   cursor: pointer;
+}
+
+.chat-new-btn:hover {
+  background: #292e50;
 }
 
 .chat-sidebar-heading {
   color: #a5adc5;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin: 10px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  margin: 13px 10px 9px;
 }
 
 .chat-session-list {
@@ -78,17 +88,19 @@
 .chat-session-item {
   display: flex;
   align-items: center;
-  gap: 10px;
   width: 100%;
-  padding: 11px 9px;
+  min-height: 42px;
+  padding: 10px 12px;
   border: none;
-  border-radius: 8px;
+  border-radius: 9px;
   background: transparent;
   color: #d7d9e8;
   text-align: left;
   cursor: pointer;
-  margin-bottom: 5px;
+  margin-bottom: 3px;
   box-sizing: border-box;
+  font-size: 14px;
+  transition: background-color 0.15s ease;
 }
 
 .chat-session-item span {
@@ -100,6 +112,7 @@
 .chat-session-item:hover,
 .chat-session-item.active {
   background: #292e50;
+  color: #ffffff;
 }
 
 .chat-sidebar-user {
@@ -287,23 +300,6 @@
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-.chat-sources {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid #e2e8f0;
-  font-size: 13px;
-  color: #64748b;
-  overflow-wrap: anywhere;
-}
-
-.chat-sources strong {
-  margin-bottom: 8px;
-}
-
-.chat-sources div {
-  margin: 5px 0;
 }
 
 .chat-loading {

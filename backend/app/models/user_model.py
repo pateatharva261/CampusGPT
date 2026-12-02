@@ -8,9 +8,9 @@ def create_user_record(
     email,
     hashed_password,
     role,
-    university_id,
-    college_id,
-    department_id
+    university_name,
+    college_name,
+    department_name
 ):
     if role not in ["admin", "student"]:
         raise ValueError("Invalid user role.")
@@ -21,9 +21,9 @@ def create_user_record(
         "email": email.strip().lower(),
         "hashed_password": hashed_password,
         "role": role,
-        "university_id": university_id,
-        "college_id": college_id,
-        "department_id": department_id,
+        "university_name": university_name.strip(),
+        "college_name": college_name.strip(),
+        "department_name": department_name.strip(),
         "account_status": "active",
         "created_at": datetime.now(timezone.utc)
     }
