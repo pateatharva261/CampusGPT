@@ -158,13 +158,26 @@ def set_document_status(college_id: str, doc_id: str, status: str, expected_coun
     """Change visibility while preserving each chunk's tenant and citation metadata."""
     if status not in ("active", "archived"):
         raise ValueError("Invalid document status.")
-    collection = _client().get_collection(COLLECTION, embedding_function=None)
+    collection = _collection()
     records = collection.get(
         where=_document_filter(college_id, doc_id), include=["metadatas"]
     )
     ids = records["ids"]
     if not ids or len(ids) != expected_count:
-        raise RuntimeError("The local index is missing document chunks.")
+        if status == "archived":
+            # Render's local Chroma data can be absent after a restart while the
+            # Mongo document record remains. Remove any partial chunks by their
+            # deterministic IDs so none can remain visible to student queries.
+            deterministic_ids = [
+                f"{college_id}:{doc_id}:{index}" for index in range(expected_count)
+            ]
+            existing_ids = collection.get(ids=deterministic_ids, include=[])["ids"]
+            if existing_ids:
+                collection.delete(ids=existing_ids)
+            return
+        raise RuntimeError(
+            "The local index is missing document chunks; re-upload the PDF before restoring it."
+        )
     batch_size = _client().get_max_batch_size()
     for start in range(0, len(ids), batch_size):
         end = start + batch_size
