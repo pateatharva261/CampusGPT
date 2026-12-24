@@ -1,0 +1,212 @@
+[
+  {
+    "college_id": "06006",
+    "short_name": "COEP",
+    "name": "COEP Technological University",
+    "official_website": "https://www.coeptech.ac.in",
+    "allowed_email_domains": [
+      "coeptech.ac.in",
+      "coep.ac.in"
+    ],
+    "location": "Shivajinagar, Pune, Maharashtra",
+    "code_source": "https://fe2026.mahacet.org/StaticPages/frmInstituteSummary?InstituteCode=16006",
+    "domain_source": "https://admission.coeptech.ac.in/",
+    "cet_code": "16006"
+  },
+  {
+    "college_id": "06271",
+    "short_name": "PICT",
+    "name": "Pune Institute of Computer Technology",
+    "official_website": "https://pict.edu",
+    "allowed_email_domains": [
+      "pict.edu",
+      "ms.pict.edu"
+    ],
+    "location": "Dhankawadi, Pune, Maharashtra",
+    "code_source": "https://fe2026.mahacet.org/StaticPages/frmInstituteSummary?InstituteCode=06271",
+    "domain_source": "https://admission.pict.edu/contact.php"
+  },
+  {
+    "college_id": "06273",
+    "short_name": "VIT",
+    "name": "Vishwakarma Institute of Technology",
+    "official_website": "https://www.vit.edu",
+    "allowed_email_domains": [
+      "vit.edu"
+    ],
+    "location": "Bibwewadi, Pune, Maharashtra",
+    "code_source": "https://fe2026.mahacet.org/StaticPages/frmInstituteSummary?InstituteCode=06273",
+    "domain_source": "https://www.vit.edu/DESH/"
+  },
+  {
+    "college_id": "U-0938",
+    "short_name": "MITWPU",
+    "name": "Dr. Vishwanath Karad MIT World Peace University",
+    "official_website": "https://mitwpu.edu.in",
+    "allowed_email_domains": [
+      "mitwpu.edu.in"
+    ],
+    "location": "Kothrud, Pune, Maharashtra",
+    "code_source": "https://dashboardhtedu.maharashtra.gov.in/home",
+    "domain_source": "https://mitwpu.edu.in/alumni"
+  },
+  {
+    "college_id": "06276",
+    "short_name": "CUMMINS",
+    "name": "MKSSS's Cummins College of Engineering for Women",
+    "official_website": "https://cumminscollege.org",
+    "allowed_email_domains": [
+      "cumminscollege.in",
+      "cumminscollege.org"
+    ],
+    "location": "Karvenagar, Pune, Maharashtra",
+    "code_source": "https://fe2026.mahacet.org/StaticPages/frmInstituteSummary?InstituteCode=06276",
+    "domain_source": "https://cumminscollege.org/ieee-students-branch/"
+  },
+  {
+    "college_id": "06278",
+    "short_name": "AISSMS",
+    "name": "AISSMS College of Engineering",
+    "official_website": "https://aissmscoe.com",
+    "allowed_email_domains": [
+      "aissmscoe.com"
+    ],
+    "location": "Kennedy Road, Pune, Maharashtra",
+    "code_source": "https://fe2026.mahacet.org/StaticPages/frmInstituteSummary?InstituteCode=06278",
+    "domain_source": "https://naac.aissmscoe.com/"
+  },
+  {
+    "college_id": "06139",
+    "short_name": "MCOE",
+    "name": "PES Modern College of Engineering",
+    "official_website": "https://www.moderncoe.edu.in",
+    "allowed_email_domains": [
+      "moderncoe.edu.in"
+    ],
+    "location": "Shivajinagar, Pune, Maharashtra",
+    "code_source": "https://fe2026.mahacet.org/StaticPages/frmInstituteSummary?InstituteCode=06139",
+    "domain_source": "https://moderncoe.edu.in/"
+  },
+  {
+    "college_id": "06274",
+    "short_name": "PVGCOET",
+    "name": "PVG's College of Engineering, Technology and Management",
+    "official_website": "https://www.pvgcoet.ac.in",
+    "allowed_email_domains": [
+      "pvgcoet.ac.in"
+    ],
+    "location": "Parvati, Pune, Maharashtra",
+    "code_source": "https://fe2026.mahacet.org/StaticPages/frmInstituteSummary?InstituteCode=06274",
+    "domain_source": "https://www.pvgcoet.ac.in/pvg/"
+  },
+  {
+    "college_id": "C-41431",
+    "short_name": "FC",
+    "name": "Fergusson College",
+    "official_website": "https://fergusson.edu",
+    "allowed_email_domains": [
+      "fergusson.edu"
+    ],
+    "location": "Shivajinagar, Pune, Maharashtra",
+    "code_source": "https://unnatbharatabhiyan.gov.in/public/uploads/aishe_codes/College%20Institution%20AISHE%20Code.pdf#page=2285",
+    "domain_source": "https://naac.fergusson.edu/"
+  },
+  {
+    "college_id": "C-42065",
+    "short_name": "BMCC",
+    "name": "Brihan Maharashtra College of Commerce",
+    "official_website": "https://www.bmcc.ac.in",
+    "allowed_email_domains": [
+      "bmcc.ac.in"
+    ],
+    "location": "Deccan Gymkhana, Pune, Maharashtra",
+    "code_source": "https://unnatbharatabhiyan.gov.in/public/uploads/aishe_codes/College%20Institution%20AISHE%20Code.pdf#page=2285",
+    "domain_source": "https://beta.bmcc.ac.in/faculty-staff"
+  },
+  {
+    "college_id": "C-41662",
+    "short_name": "SPC",
+    "name": "Sir Parashurambhau College",
+    "official_website": "https://www.spcollegepune.ac.in",
+    "allowed_email_domains": [
+      "spcollegepune.ac.in"
+    ],
+    "location": "Sadashiv Peth, Pune, Maharashtra",
+    "code_source": "https://unnatbharatabhiyan.gov.in/public/uploads/aishe_codes/College%20Institution%20AISHE%20Code.pdf#page=2314",
+    "domain_source": "https://www.spcollegepune.ac.in/"
+  },
+  {
+    "college_id": "C-42103",
+    "short_name": "MCASC",
+    "name": "Modern College of Arts, Science and Commerce",
+    "official_website": "https://moderncollegepune.edu.in",
+    "allowed_email_domains": [
+      "moderncollegepune.edu.in"
+    ],
+    "location": "Shivajinagar, Pune, Maharashtra",
+    "code_source": "https://unnatbharatabhiyan.gov.in/public/uploads/aishe_codes/College%20Institution%20AISHE%20Code.pdf#page=2308",
+    "domain_source": "https://moderncollegepune.edu.in/webmail/"
+  },
+  {
+    "college_id": "C-41477",
+    "short_name": "AGC",
+    "name": "MES Abasaheb Garware College",
+    "official_website": "https://garwarecollege.mespune.in",
+    "allowed_email_domains": [
+      "mesagc.in"
+    ],
+    "location": "Karve Road, Pune, Maharashtra",
+    "code_source": "https://garwarecollege.mespune.in/wp-content/uploads/2025/01/7.1.1.pdf#page=2",
+    "domain_source": "https://garwarecollege.mespune.in/wp-content/uploads/2026/04/Notice-for-MSc-entrance-examination-2026-27.pdf#page=2"
+  },
+  {
+    "college_id": "C-41328",
+    "short_name": "NWC",
+    "name": "Nowrosjee Wadia College",
+    "official_website": "https://nowrosjeewadia.mespune.org",
+    "allowed_email_domains": [
+      "nowrosjeewadiacollege.edu.in"
+    ],
+    "location": "Wadia College Campus, Pune, Maharashtra",
+    "code_source": "https://unnatbharatabhiyan.gov.in/public/uploads/aishe_codes/College%20Institution%20AISHE%20Code.pdf#page=2303",
+    "domain_source": "https://nowrosjeewadia.mespune.org/"
+  },
+  {
+    "college_id": "C-41234",
+    "short_name": "ILS",
+    "name": "ILS Law College",
+    "official_website": "https://ilslaw.edu",
+    "allowed_email_domains": [
+      "ilslaw.in"
+    ],
+    "location": "Law College Road, Pune, Maharashtra",
+    "code_source": "https://unnatbharatabhiyan.gov.in/public/uploads/aishe_codes/College%20Institution%20AISHE%20Code.pdf#page=2293",
+    "domain_source": "https://ilslaw.edu/wp-content/uploads/2024/05/Policy-Document.pdf#page=1"
+  },
+  {
+    "college_id": "06146",
+    "short_name": "MITAOE",
+    "name": "MIT Academy of Engineering",
+    "official_website": "https://mitaoe.ac.in",
+    "allowed_email_domains": [
+      "mitaoe.ac.in",
+      "mitaoe.edu.in"
+    ],
+    "location": "Alandi, Pune, Maharashtra",
+    "code_source": "https://fe2026.mahacet.org/StaticPages/frmInstituteSummary?InstituteCode=06146",
+    "domain_source": "https://mitaoe.ac.in/contact-us.php"
+  },
+  {
+    "college_id": "06175",
+    "short_name": "PCCOE",
+    "name": "Pimpri Chinchwad College of Engineering",
+    "official_website": "http://www.pccoepune.com",
+    "allowed_email_domains": [
+      "pccoepune.org",
+      "pccoepune.com"
+    ],
+    "location": "Nigdi, Pimpri-Chinchwad, Pune, Maharashtra",
+    "code_source": "https://fe2026.mahacet.org/StaticPages/frmInstituteSummary?InstituteCode=06175",
+    "domain_source": "https://it.pccoepune.com/programs"
+  }
+]

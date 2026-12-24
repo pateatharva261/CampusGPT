@@ -1,0 +1,32 @@
+{
+  "name": "campusgpt-multitenant-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --configLoader runner",
+    "build": "vite build --configLoader runner",
+    "preview": "vite preview --configLoader runner",
+    "format": "prettier --write src tests/browser.mjs *.config.js index.html",
+    "format:check": "prettier --check src tests/browser.mjs *.config.js index.html"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.2.0",
+    "@fontsource/newsreader": "^5.2.0",
+    "lucide-react": "^0.577.0",
+    "pdfjs-dist": "~5.4.624",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "playwright-core": "^1.56.0",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.1.0",
+    "vite": "^7.2.0"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

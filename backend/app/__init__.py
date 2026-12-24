@@ -1,0 +1,1 @@
+"""CampusGPT multi-tenant API."""
