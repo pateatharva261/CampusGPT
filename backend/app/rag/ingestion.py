@@ -155,17 +155,27 @@ def _document_filter(college_id: str, doc_id: str) -> dict:
 
 
 def set_document_status(college_id: str, doc_id: str, status: str, expected_count: int) -> None:
-    """Change only Chroma metadata. Never re-embed text or recreate a missing index."""
+    """Change visibility while preserving each chunk's tenant and citation metadata."""
     if status not in ("active", "archived"):
         raise ValueError("Invalid document status.")
     collection = _client().get_collection(COLLECTION, embedding_function=None)
-    ids = collection.get(where=_document_filter(college_id, doc_id), include=[])["ids"]
+    records = collection.get(
+        where=_document_filter(college_id, doc_id), include=["metadatas"]
+    )
+    ids = records["ids"]
     if not ids or len(ids) != expected_count:
         raise RuntimeError("The local index is missing document chunks.")
     batch_size = _client().get_max_batch_size()
     for start in range(0, len(ids), batch_size):
-        batch = ids[start:start + batch_size]
-        collection.update(ids=batch, metadatas=[{"status": status} for _ in batch])
+        end = start + batch_size
+        batch_ids = ids[start:end]
+        metadatas = records["metadatas"][start:end]
+        if len(metadatas) != len(batch_ids) or any(not isinstance(meta, dict) for meta in metadatas):
+            raise RuntimeError("The local index has incomplete chunk metadata.")
+        collection.update(
+            ids=batch_ids,
+            metadatas=[{**metadata, "status": status} for metadata in metadatas],
+        )
 
 
 def discard_document(college_id: str, doc_id: str) -> None:
