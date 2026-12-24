@@ -31,6 +31,22 @@ def storage_path(name: str, default: str) -> Path:
     return (BACKEND_DIR / Path(setting(name, default)).expanduser()).resolve()
 
 
+def embedding_api_settings() -> tuple[str, str, str, int]:
+    """Read and validate server-side settings for the Jina embedding API."""
+    api_key = setting("EMBEDDING_API_KEY")
+    api_url = setting("EMBEDDING_API_URL", "https://api.jina.ai/v1/embeddings")
+    model = setting("EMBEDDING_MODEL", "jina-embeddings-v3")
+    try:
+        dimensions = int(setting("EMBEDDING_DIMENSIONS", "1024"))
+    except ValueError as exc:
+        raise RuntimeError("EMBEDDING_DIMENSIONS must be an integer.") from exc
+    if dimensions not in {32, 64, 128, 256, 512, 768, 1024}:
+        raise RuntimeError("EMBEDDING_DIMENSIONS must be supported by jina-embeddings-v3.")
+    if not api_url.startswith("https://"):
+        raise RuntimeError("EMBEDDING_API_URL must use HTTPS.")
+    return api_key, api_url, model, dimensions
+
+
 def cors_origins() -> list[str]:
     raw = setting("CORS_ORIGINS", "")
     origins = [item.strip().rstrip("/") for item in raw.split(",") if item.strip()]

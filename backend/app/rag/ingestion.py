@@ -1,28 +1,36 @@
-"""PDF ingestion, MiniLM embeddings and persistent Chroma storage."""
+"""PDF ingestion, remote Jina embeddings and persistent Chroma storage."""
 
 from __future__ import annotations
 
+import asyncio
 import json
+import math
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
-from typing import TYPE_CHECKING
+from typing import Literal
 from uuid import NAMESPACE_URL, uuid5
 
+import httpx
 import pymupdf as fitz
 
 from ..core.academic_catalog import ALL_YEARS
-from ..core.config import storage_path
-
-if TYPE_CHECKING:
-    from langchain_chroma import Chroma
-    from langchain_text_splitters import RecursiveCharacterTextSplitter
+from ..core.config import embedding_api_settings, setting, storage_path
 
 DB_PATH = storage_path("CHROMA_PERSIST_DIR", "./chroma_db")
 _pdf_lock = Lock()
-COLLECTION = "campus_minilm_cosine_v1"
-EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+EMBEDDING_MODEL = setting("EMBEDDING_MODEL", "jina-embeddings-v3")
+EMBEDDING_DIMENSIONS = int(setting("EMBEDDING_DIMENSIONS", "1024"))
+_MODEL_COLLECTION_ID = EMBEDDING_MODEL.replace("/", "_").replace("-", "_")
+COLLECTION = f"campus_{_MODEL_COLLECTION_ID}_{EMBEDDING_DIMENSIONS}_cosine_v1"
+EMBEDDING_BATCH_SIZE = 64
+EmbeddingTask = Literal["retrieval.query", "retrieval.passage"]
+
+
+class EmbeddingAPIError(RuntimeError):
+    """The embedding provider could not return valid vectors."""
 
 
 @lru_cache(maxsize=1)
@@ -33,34 +41,107 @@ def _client():
 
 
 @lru_cache(maxsize=1)
-def _store() -> Chroma:
-    from langchain_chroma import Chroma
-    from langchain_huggingface import HuggingFaceEmbeddings
+def _collection():
+    # Supplying precomputed vectors and disabling Chroma's default embedding
+    # function keeps torch/ONNX model loading out of the API process.
+    return _client().get_or_create_collection(
+        name=COLLECTION,
+        embedding_function=None,
+        metadata={"hnsw:space": "cosine"},
+    )
 
-    embeddings = HuggingFaceEmbeddings(
-        model_name=EMBEDDING_MODEL,
-        model_kwargs={"device": "cpu"},
-        encode_kwargs={"normalize_embeddings": True},
-    )
-    return Chroma(
-        collection_name=COLLECTION,
-        client=_client(),
-        embedding_function=embeddings,
-        collection_configuration={"hnsw": {"space": "cosine"}},
-    )
+
+def _store():
+    """Compatibility alias for older maintenance scripts and tests."""
+    return _collection()
 
 
 @lru_cache(maxsize=1)
-def _splitter() -> RecursiveCharacterTextSplitter:
+def _splitter():
     from langchain_text_splitters import RecursiveCharacterTextSplitter
-    from transformers import AutoTokenizer
 
-    # Leave room for special tokens within MiniLM's 256-token input limit.
-    return RecursiveCharacterTextSplitter.from_huggingface_tokenizer(
-        AutoTokenizer.from_pretrained(EMBEDDING_MODEL),
-        chunk_size=220,
-        chunk_overlap=35,
-    )
+    # About the same text size as the old 220-token MiniLM chunks, without a
+    # local tokenizer or transformers dependency.
+    return RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=120)
+
+
+async def get_embeddings(
+    texts: list[str], *, task: EmbeddingTask = "retrieval.passage"
+) -> list[list[float]]:
+    """Fetch Jina v3 vectors in bounded batches with strict response checks."""
+    if not texts:
+        return []
+    if task not in ("retrieval.query", "retrieval.passage"):
+        raise ValueError("Unsupported embedding task.")
+    if any(not isinstance(text, str) or not text.strip() for text in texts):
+        raise ValueError("Embedding inputs must be non-empty strings.")
+
+    api_key, api_url, model, dimensions = embedding_api_settings()
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    vectors: list[list[float]] = []
+
+    async with httpx.AsyncClient(
+        timeout=httpx.Timeout(45.0, connect=10.0), follow_redirects=False
+    ) as client:
+        for start in range(0, len(texts), EMBEDDING_BATCH_SIZE):
+            batch = texts[start:start + EMBEDDING_BATCH_SIZE]
+            try:
+                response = await client.post(
+                    api_url,
+                    headers=headers,
+                    json={"model": model, "task": task, "input": batch, "dimensions": dimensions},
+                )
+                response.raise_for_status()
+            except httpx.TimeoutException as exc:
+                raise EmbeddingAPIError("Embedding API request timed out.") from exc
+            except httpx.HTTPStatusError as exc:
+                raise EmbeddingAPIError(
+                    f"Embedding API request failed with HTTP {exc.response.status_code}."
+                ) from exc
+            except httpx.RequestError as exc:
+                raise EmbeddingAPIError("Could not connect to the embedding API.") from exc
+
+            try:
+                rows = response.json()["data"]
+                if not isinstance(rows, list) or len(rows) != len(batch):
+                    raise ValueError("Unexpected embedding count.")
+                ordered: list[list[float] | None] = [None] * len(batch)
+                for fallback_index, row in enumerate(rows):
+                    index = row.get("index", fallback_index)
+                    vector = [float(value) for value in row["embedding"]]
+                    if (
+                        type(index) is not int
+                        or index < 0
+                        or index >= len(batch)
+                        or len(vector) != dimensions
+                        or not all(math.isfinite(value) for value in vector)
+                        or ordered[index] is not None
+                    ):
+                        raise ValueError("Invalid embedding vector.")
+                    ordered[index] = vector
+                if any(vector is None for vector in ordered):
+                    raise ValueError("Embedding response omitted an input.")
+                vectors.extend(vector for vector in ordered if vector is not None)
+            except (KeyError, TypeError, ValueError) as exc:
+                raise EmbeddingAPIError("Embedding API returned an invalid response.") from exc
+
+    return vectors
+
+
+def get_embeddings_sync(
+    texts: list[str], *, task: EmbeddingTask = "retrieval.passage"
+) -> list[list[float]]:
+    """Bridge the async HTTP helper for synchronous RAG entry points."""
+    coroutine = get_embeddings(texts, task=task)
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coroutine)
+
+    # In normal FastAPI paths ingestion/retrieval already runs in a worker
+    # thread. This fallback also supports callers inside an active event loop.
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        return executor.submit(asyncio.run, coroutine).result()
 
 
 def _required(value: str, name: str) -> str:
@@ -77,12 +158,11 @@ def set_document_status(college_id: str, doc_id: str, status: str, expected_coun
     """Change only Chroma metadata. Never re-embed text or recreate a missing index."""
     if status not in ("active", "archived"):
         raise ValueError("Invalid document status.")
-    client = _client()
-    collection = client.get_collection(COLLECTION, embedding_function=None)
+    collection = _client().get_collection(COLLECTION, embedding_function=None)
     ids = collection.get(where=_document_filter(college_id, doc_id), include=[])["ids"]
     if not ids or len(ids) != expected_count:
         raise RuntimeError("The local index is missing document chunks.")
-    batch_size = client.get_max_batch_size()
+    batch_size = _client().get_max_batch_size()
     for start in range(0, len(ids), batch_size):
         batch = ids[start:start + batch_size]
         collection.update(ids=batch, metadatas=[{"status": status} for _ in batch])
@@ -95,11 +175,16 @@ def discard_document(college_id: str, doc_id: str) -> None:
 
 
 def ingest_pdf(
-    pdf_path: str | Path, college_id: str, department: str, academic_year: str,
-    *, doc_id: str | None = None, filename: str | None = None,
+    pdf_path: str | Path,
+    college_id: str,
+    department: str,
+    academic_year: str,
+    *,
+    doc_id: str | None = None,
+    filename: str | None = None,
     on_stage: Callable[[str], None] | None = None,
 ) -> int:
-    """Index a PDF. API uploads use unique IDs, CLI re-ingests replace by filename."""
+    """Index one PDF using provider-computed vectors and explicit Chroma data."""
     academic_year = _required(academic_year, "academic_year")
     if academic_year.casefold() == ALL_YEARS.casefold():
         raise ValueError("Select a specific academic year.")
@@ -130,24 +215,36 @@ def ingest_pdf(
         on_stage("chunking")
     chunks = []
     for page_number, text in pages:
-        # API uploads stay invisible to retrieval until every batch is present.
-        page_meta = dict(metadata, file_id=file_id, status="indexing" if doc_id else "active",
-                         page_number=page_number)
+        page_meta = dict(
+            metadata,
+            file_id=file_id,
+            status="indexing" if doc_id else "active",
+            page_number=page_number,
+        )
         chunks.extend(_splitter().create_documents([text], metadatas=[page_meta]))
     if not chunks:
         raise ValueError("No indexable text in the PDF.")
+
     if on_stage:
         on_stage("embedding")
-    store = _store()
-    previous = store.get(where={"$and": [{"college_id": metadata["college_id"]},
-                                        {"file_id": file_id}]}, include=[])["ids"]
+    texts = [chunk.page_content for chunk in chunks]
+    embeddings = get_embeddings_sync(texts, task="retrieval.passage")
+    collection = _collection()
+    where = {"$and": [{"college_id": metadata["college_id"]}, {"file_id": file_id}]}
+    previous = collection.get(where=where, include=[])["ids"]
+    if previous:
+        collection.delete(ids=previous)
+
     ids = [f"{metadata['college_id']}:{file_id}:{index}" for index in range(len(chunks))]
-    # Chroma upserts by ID. Remove any leftover chunks when a PDF gets shorter.
-    for start in range(0, len(chunks), 128):
-        store.add_documents(chunks[start:start + 128], ids=ids[start:start + 128])
-    stale = set(previous).difference(ids)
-    if stale:
-        store.delete(ids=list(stale))
+    batch_size = min(_client().get_max_batch_size(), 128)
+    for start in range(0, len(chunks), batch_size):
+        end = start + batch_size
+        collection.add(
+            ids=ids[start:end],
+            documents=texts[start:end],
+            metadatas=[chunk.metadata for chunk in chunks[start:end]],
+            embeddings=embeddings[start:end],
+        )
     if doc_id:
         set_document_status(college_id, doc_id, "active", len(chunks))
     return len(chunks)

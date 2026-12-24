@@ -16,7 +16,7 @@ from langchain_core.documents import Document
 from langchain_groq import ChatGroq
 
 from ..core.config import setting
-from .ingestion import _pdf_lock, _required, _store, ingest_pdf
+from .ingestion import _collection, _pdf_lock, _required, get_embeddings_sync, ingest_pdf
 
 CHAT_MODEL = "openai/gpt-oss-120b"
 FALLBACK_MODEL = "openai/gpt-oss-20b"
@@ -178,6 +178,7 @@ def _render(raw: str, sources: list[Document]) -> tuple[str, list[dict]]:
 def retrieve_sources(question: str, college_id: str, department: str,
                      academic_year: str | None = None) -> list[Document]:
     """Embed the query once and retrieve up to three qualifying chunks."""
+    question = _required(question, "question")
     scope = {
         "college_id": _required(college_id, "college_id"),
         "status": "active",
@@ -186,15 +187,32 @@ def retrieve_sources(question: str, college_id: str, department: str,
     if academic_year is not None:
         scope["academic_year"] = _required(academic_year, "academic_year")
     clauses = [{key: {"$eq": value}} for key, value in scope.items()]
-    results = _store().similarity_search_with_score(
-        _required(question, "question"), k=3, filter={"$and": clauses},
+    collection = _collection()
+    count = collection.count()
+    if not count:
+        return []
+    query_embedding = get_embeddings_sync([question], task="retrieval.query")[0]
+    results = collection.query(
+        query_embeddings=[query_embedding],
+        n_results=min(3, count),
+        where={"$and": clauses},
+        include=["documents", "metadatas", "distances"],
     )
+    documents = results.get("documents") or [[]]
+    metadatas = results.get("metadatas") or [[]]
+    distances = results.get("distances") or [[]]
+    hits = []
     # Chroma returns cosine distance. Apply the cutoff before sending any text to Groq.
-    return [
-        doc for doc, distance in results
-        if 1.0 - distance >= MIN_SCORE
-        and all(doc.metadata.get(k) == v for k, v in scope.items())
-    ]
+    for text, metadata, distance in zip(documents[0], metadatas[0], distances[0]):
+        if (
+            isinstance(text, str)
+            and isinstance(metadata, dict)
+            and isinstance(distance, (int, float))
+            and 1.0 - distance >= MIN_SCORE
+            and all(metadata.get(key) == value for key, value in scope.items())
+        ):
+            hits.append(Document(page_content=text, metadata=metadata))
+    return hits
 
 
 class ModelUnavailable(RuntimeError):
