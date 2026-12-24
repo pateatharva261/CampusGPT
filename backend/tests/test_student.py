@@ -191,16 +191,27 @@ class StudentTests(LocalCollegeApp):
         ])
 
     def test_threshold_and_invalid_quote(self):
-        doc = rag.Document(page_content="Evidence", metadata={"college_id": "06146", "status": "active",
-                                                              "filename": "demo.pdf", "page_number": 1, "department": "AIML"})
-        with patch.object(rag, "_store") as store:
-            search = store.return_value.similarity_search_with_score
-            search.return_value = [(doc, 0.65), (doc, 0.651)]
-            self.assertEqual(rag.retrieve_sources("Question", "06146", "AIML"), [doc])
-            self.assertEqual(search.call_args.kwargs["k"], 3)
-            self.assertEqual(search.call_args.kwargs["filter"],
-                             {"$and": [{"college_id": {"$eq": "06146"}}, {"status": {"$eq": "active"}},
-                                       {"department": {"$eq": "AIML"}}]})
+        meta = {
+            "college_id": "06146", "doc_id": "doc-1", "status": "active",
+            "filename": "demo.pdf", "page_number": 1, "department": "AIML", "academic_year": "FE",
+        }
+        doc = rag.Document(page_content="Evidence", metadata=meta)
+        with patch.object(rag, "_collection") as collection, \
+                patch.object(rag, "get_embeddings_sync", return_value=[[0.1, 0.2]]):
+            collection.return_value.count.return_value = 2
+            query = collection.return_value.query
+            query.return_value = {
+                "documents": [["Evidence", "Weak"]],
+                "metadatas": [[meta, meta]],
+                "distances": [[0.65, 0.651]],
+            }
+            self.assertEqual(rag.retrieve_sources("Question", "06146", "AIML", active_doc_ids=["doc-1"]), [doc])
+            self.assertEqual(query.call_args.kwargs["n_results"], 2)
+            self.assertEqual(
+                query.call_args.kwargs["where"],
+                {"$and": [{"college_id": {"$eq": "06146"}}, {"department": {"$eq": "AIML"}},
+                          {"doc_id": {"$in": ["doc-1"]}}]},
+            )
         raw = '{"claims":[{"answer":"Unsupported","source":1,"quote":"invented"}]}'
         self.assertEqual(rag._render(raw, [doc]), (rag.NO_ANSWER, []))
 

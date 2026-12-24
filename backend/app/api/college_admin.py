@@ -48,7 +48,7 @@ async def active_name(db, code: str, catalog: Catalog, value: str) -> str:
     if not item:
         label = "department" if catalog == "departments" else "academic year"
         raise HTTPException(422, f"Select an active {label} from your college.")
-    return item["name"]
+    return normalize(item["name"])
 
 
 def public_item(row):
@@ -246,7 +246,7 @@ async def upload(
     now = datetime.now(timezone.utc)
     document = {
         "_id": oid, "college_id": college_id, "filename": filename,
-        "department": department.strip(), "academic_year": academic_year.strip(),
+        "department": normalize(department), "academic_year": normalize(academic_year),
         "uploaded_by": admin["admin_id"], "stage": "extracting", "status": "active",
         "chunk_count": 0, "created_at": now, "updated_at": now,
     }
@@ -297,6 +297,10 @@ async def change_status(
             )
             if not result.matched_count:
                 raise RuntimeError("Document disappeared during the update.")
+            logger.info(
+                "Updated document visibility: college_id=%s doc_id=%s department=%s status=%s chunks=%d",
+                college_id, str(document["_id"]), document["department"], data.status, document["chunk_count"],
+            )
         except Exception:
             logger.exception("Visibility update failed for %s", doc_id)
             try:

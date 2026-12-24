@@ -15,8 +15,9 @@ from langchain.messages import HumanMessage, SystemMessage
 from langchain_core.documents import Document
 from langchain_groq import ChatGroq
 
+from ..core.academic_catalog import normalize
 from ..core.config import setting
-from .ingestion import _collection, _pdf_lock, _required, get_embeddings_sync, ingest_pdf
+from .ingestion import _collection, _normalized_label, _pdf_lock, _required, get_embeddings_sync, ingest_pdf
 
 CHAT_MODEL = "openai/gpt-oss-120b"
 FALLBACK_MODEL = "openai/gpt-oss-20b"
@@ -175,21 +176,72 @@ def _render(raw: str, sources: list[Document]) -> tuple[str, list[dict]]:
     return "\n".join(lines) or NO_ANSWER, pages
 
 
-def retrieve_sources(question: str, college_id: str, department: str,
-                     academic_year: str | None = None) -> list[Document]:
+async def fetch_active_documents(db, college_id: str, department: str) -> dict[str, dict]:
+    """Query MongoDB as the single source of truth for active, indexed documents."""
+    college_id = _required(college_id, "college_id")
+    department = _normalized_label(department, "department")
+    scope = {
+        "college_id": college_id,
+        "department": department,
+        "status": "active",
+        "stage": "indexed",
+    }
+    rows = db.documents.find(scope, {"filename": 1, "department": 1, "academic_year": 1})
+    return {str(row["_id"]): row async for row in rows}
+
+
+def retrieve_sources(
+    question: str,
+    college_id: str,
+    department: str,
+    academic_year: str | None = None,
+    *,
+    active_doc_ids: list[str] | None = None,
+) -> list[Document]:
     """Embed the query once and retrieve up to three qualifying chunks."""
     question = _required(question, "question")
-    scope = {
-        "college_id": _required(college_id, "college_id"),
-        "status": "active",
-        "department": _required(department, "department"),
-    }
+    college_id = _required(college_id, "college_id")
+    department = _normalized_label(department, "department")
     if academic_year is not None:
-        scope["academic_year"] = _required(academic_year, "academic_year")
-    clauses = [{key: {"$eq": value}} for key, value in scope.items()]
+        academic_year = _normalized_label(academic_year, "academic_year")
+
+    allowed_ids: list[str] | None = None
+    if active_doc_ids is not None:
+        allowed_ids = list(dict.fromkeys(
+            str(doc_id).strip() for doc_id in active_doc_ids if str(doc_id).strip()
+        ))
+        if not allowed_ids:
+            logger.info(
+                "RAG retrieval skipped: zero active_doc_ids in MongoDB "
+                "(college_id=%s, department=%s)",
+                college_id,
+                department,
+            )
+            return []
+        clauses = [
+            {"college_id": {"$eq": college_id}},
+            {"department": {"$eq": department}},
+            {"doc_id": {"$in": allowed_ids}},
+        ]
+    else:
+        clauses = [
+            {"college_id": {"$eq": college_id}},
+            {"status": {"$eq": "active"}},
+            {"department": {"$eq": department}},
+        ]
+    if academic_year is not None:
+        clauses.append({"academic_year": {"$eq": academic_year}})
+
     collection = _collection()
     count = collection.count()
     if not count:
+        logger.info(
+            "RAG retrieval: Chroma collection is empty "
+            "(college_id=%s, department=%s, active_doc_ids=%s)",
+            college_id,
+            department,
+            allowed_ids,
+        )
         return []
     query_embedding = get_embeddings_sync([question], task="retrieval.query")[0]
     results = collection.query(
@@ -198,20 +250,45 @@ def retrieve_sources(question: str, college_id: str, department: str,
         where={"$and": clauses},
         include=["documents", "metadatas", "distances"],
     )
-    documents = results.get("documents") or [[]]
-    metadatas = results.get("metadatas") or [[]]
-    distances = results.get("distances") or [[]]
+    documents = (results.get("documents") or [[]])[0]
+    metadatas = (results.get("metadatas") or [[]])[0]
+    distances = (results.get("distances") or [[]])[0]
+    allowed_set = set(allowed_ids) if allowed_ids is not None else None
+    candidates = []
     hits = []
     # Chroma returns cosine distance. Apply the cutoff before sending any text to Groq.
-    for text, metadata, distance in zip(documents[0], metadatas[0], distances[0]):
+    for text, metadata, distance in zip(documents, metadatas, distances):
+        similarity = round(1.0 - float(distance), 4) if isinstance(distance, (int, float)) else None
+        meta_doc_id = str(metadata.get("doc_id", "")) if isinstance(metadata, dict) else None
+        candidates.append((meta_doc_id, similarity))
+        if not (isinstance(text, str) and isinstance(metadata, dict) and isinstance(distance, (int, float))):
+            continue
+        meta_department = normalize(metadata["department"]) if isinstance(metadata.get("department"), str) else ""
+        meta_year = normalize(metadata["academic_year"]) if isinstance(metadata.get("academic_year"), str) else ""
+        authorized_doc = (
+            meta_doc_id in allowed_set
+            if allowed_set is not None
+            else metadata.get("status") == "active"
+        )
         if (
-            isinstance(text, str)
-            and isinstance(metadata, dict)
-            and isinstance(distance, (int, float))
-            and 1.0 - distance >= MIN_SCORE
-            and all(metadata.get(key) == value for key, value in scope.items())
+            1.0 - distance >= MIN_SCORE
+            and metadata.get("college_id") == college_id
+            and meta_department == department
+            and (academic_year is None or meta_year == academic_year)
+            and authorized_doc
         ):
             hits.append(Document(page_content=text, metadata=metadata))
+    logger.info(
+        "RAG retrieval diagnostics: college_id=%s department=%s active_doc_ids=%s "
+        "candidate_chunks=%d top_scores=%s min_score=%.2f qualifying_hits=%d",
+        college_id,
+        department,
+        allowed_ids,
+        len(documents),
+        candidates,
+        MIN_SCORE,
+        len(hits),
+    )
     return hits
 
 

@@ -117,7 +117,7 @@ async def register_student(data: StudentRegister, db=Depends(get_db)):
     if not department or not academic_department(department["name"]):
         raise HTTPException(400, "Select an active department at your college.")
     student = await account(data, college_id)
-    student.update(role="student", department=department["name"])
+    student.update(role="student", department=normalize(department["name"]))
     try:
         result = await db.students.insert_one(student)
     except DuplicateKeyError:

@@ -16,7 +16,7 @@ from uuid import NAMESPACE_URL, uuid5
 import httpx
 import pymupdf as fitz
 
-from ..core.academic_catalog import ALL_YEARS
+from ..core.academic_catalog import ALL_YEARS, normalize
 from ..core.config import embedding_api_settings, setting, storage_path
 
 DB_PATH = storage_path("CHROMA_PERSIST_DIR", "./chroma_db")
@@ -51,9 +51,8 @@ def _collection():
     )
 
 
-def _store():
-    """Compatibility alias for older maintenance scripts and tests."""
-    return _collection()
+# Compatibility alias for older maintenance scripts and tests (shares lru_cache).
+_store = _collection
 
 
 @lru_cache(maxsize=1)
@@ -150,30 +149,59 @@ def _required(value: str, name: str) -> str:
     return value.strip()
 
 
+def _normalized_label(value: str, name: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{name} must be a non-empty string.")
+    cleaned = normalize(value)
+    if not cleaned:
+        raise ValueError(f"{name} must be a non-empty string.")
+    return cleaned
+
+
 def _document_filter(college_id: str, doc_id: str) -> dict:
-    return {"$and": [{"college_id": {"$eq": college_id}}, {"doc_id": {"$eq": doc_id}}]}
+    return {
+        "$and": [
+            {"college_id": {"$eq": _required(college_id, "college_id")}},
+            {"doc_id": {"$eq": _required(str(doc_id), "doc_id")}},
+        ]
+    }
 
 
 def set_document_status(college_id: str, doc_id: str, status: str, expected_count: int) -> None:
     """Change visibility while preserving each chunk's tenant and citation metadata."""
     if status not in ("active", "archived"):
         raise ValueError("Invalid document status.")
+    college_id = _required(college_id, "college_id")
+    doc_id = _required(str(doc_id), "doc_id")
     collection = _collection()
     records = collection.get(
         where=_document_filter(college_id, doc_id), include=["metadatas"]
     )
-    ids = records["ids"]
+    raw_ids = records.get("ids") or []
+    raw_metadatas = records.get("metadatas") or []
+    matched = [
+        (chunk_id, meta)
+        for chunk_id, meta in zip(raw_ids, raw_metadatas)
+        if isinstance(meta, dict)
+        and meta.get("college_id") == college_id
+        and str(meta.get("doc_id")) == doc_id
+    ]
+    ids = [chunk_id for chunk_id, _ in matched]
+    metadatas = [meta for _, meta in matched]
     if not ids or len(ids) != expected_count:
         if status == "archived":
             # Render's local Chroma data can be absent after a restart while the
-            # Mongo document record remains. Remove any partial chunks by their
-            # deterministic IDs so none can remain visible to student queries.
-            deterministic_ids = [
-                f"{college_id}:{doc_id}:{index}" for index in range(expected_count)
-            ]
-            existing_ids = collection.get(ids=deterministic_ids, include=[])["ids"]
-            if existing_ids:
-                collection.delete(ids=existing_ids)
+            # Mongo document record remains. Remove any partial chunks for this
+            # exact doc_id so none can remain visible to student queries.
+            to_delete = set(ids)
+            if expected_count > 0:
+                deterministic_ids = [
+                    f"{college_id}:{doc_id}:{index}" for index in range(expected_count)
+                ]
+                existing_ids = collection.get(ids=deterministic_ids, include=[])["ids"]
+                to_delete.update(existing_ids)
+            if to_delete:
+                collection.delete(ids=sorted(to_delete))
             return
         raise RuntimeError(
             "The local index is missing document chunks; re-upload the PDF before restoring it."
@@ -182,19 +210,20 @@ def set_document_status(college_id: str, doc_id: str, status: str, expected_coun
     for start in range(0, len(ids), batch_size):
         end = start + batch_size
         batch_ids = ids[start:end]
-        metadatas = records["metadatas"][start:end]
-        if len(metadatas) != len(batch_ids) or any(not isinstance(meta, dict) for meta in metadatas):
-            raise RuntimeError("The local index has incomplete chunk metadata.")
+        batch_metadatas = metadatas[start:end]
         collection.update(
             ids=batch_ids,
-            metadatas=[{**metadata, "status": status} for metadata in metadatas],
+            metadatas=[
+                {**metadata, "doc_id": doc_id, "status": status}
+                for metadata in batch_metadatas
+            ],
         )
 
 
 def discard_document(college_id: str, doc_id: str) -> None:
     """Remove any partially written chunks from a failed API upload."""
-    collection = _client().get_collection(COLLECTION, embedding_function=None)
-    collection.delete(where=_document_filter(college_id, doc_id))
+    collection = _collection()
+    collection.delete(where=_document_filter(college_id, str(doc_id)))
 
 
 def ingest_pdf(
@@ -208,19 +237,22 @@ def ingest_pdf(
     on_stage: Callable[[str], None] | None = None,
 ) -> int:
     """Index one PDF using provider-computed vectors and explicit Chroma data."""
-    academic_year = _required(academic_year, "academic_year")
+    college_id = _required(college_id, "college_id")
+    department = _normalized_label(department, "department")
+    academic_year = _normalized_label(academic_year, "academic_year")
     if academic_year.casefold() == ALL_YEARS.casefold():
         raise ValueError("Select a specific academic year.")
     path = Path(pdf_path)
+    doc_id_str = _required(str(doc_id), "doc_id") if doc_id is not None else None
     metadata = {
-        "college_id": _required(college_id, "college_id"),
-        "department": _required(department, "department"),
+        "college_id": college_id,
+        "department": department,
         "academic_year": academic_year,
         "filename": filename or path.name,
     }
-    file_id = doc_id or str(uuid5(NAMESPACE_URL, json.dumps(metadata, sort_keys=True)))
-    if doc_id:
-        metadata["doc_id"] = doc_id
+    file_id = doc_id_str or str(uuid5(NAMESPACE_URL, json.dumps(metadata, sort_keys=True)))
+    if doc_id_str:
+        metadata["doc_id"] = doc_id_str
     if on_stage:
         on_stage("extracting")
     pages = []
@@ -241,7 +273,7 @@ def ingest_pdf(
         page_meta = dict(
             metadata,
             file_id=file_id,
-            status="indexing" if doc_id else "active",
+            status="indexing" if doc_id_str else "active",
             page_number=page_number,
         )
         chunks.extend(_splitter().create_documents([text], metadatas=[page_meta]))
@@ -253,12 +285,12 @@ def ingest_pdf(
     texts = [chunk.page_content for chunk in chunks]
     embeddings = get_embeddings_sync(texts, task="retrieval.passage")
     collection = _collection()
-    where = {"$and": [{"college_id": metadata["college_id"]}, {"file_id": file_id}]}
+    where = {"$and": [{"college_id": {"$eq": college_id}}, {"file_id": {"$eq": file_id}}]}
     previous = collection.get(where=where, include=[])["ids"]
     if previous:
         collection.delete(ids=previous)
 
-    ids = [f"{metadata['college_id']}:{file_id}:{index}" for index in range(len(chunks))]
+    ids = [f"{college_id}:{file_id}:{index}" for index in range(len(chunks))]
     batch_size = min(_client().get_max_batch_size(), 128)
     for start in range(0, len(chunks), batch_size):
         end = start + batch_size
@@ -268,6 +300,6 @@ def ingest_pdf(
             metadatas=[chunk.metadata for chunk in chunks[start:end]],
             embeddings=embeddings[start:end],
         )
-    if doc_id:
-        set_document_status(college_id, doc_id, "active", len(chunks))
+    if doc_id_str:
+        set_document_status(college_id, doc_id_str, "active", len(chunks))
     return len(chunks)

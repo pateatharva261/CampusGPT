@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
+from ..core.academic_catalog import normalize
 from ..rag import retriever as rag
 from .college_admin import upload_directory
 from ..core.database import get_db
@@ -23,32 +24,35 @@ logger = logging.getLogger(__name__)
 
 def _owner(student: dict) -> dict:
     return {"college_id": student["college_id"], "student_id": student["_id"],
-            "department": student["department"]}
+            "department": normalize(student["department"])}
 
 
 def _active_documents(student: dict) -> dict:
     return {"college_id": student["college_id"], "status": "active", "stage": "indexed",
-            "department": student["department"]}
+            "department": normalize(student["department"])}
 
 
 async def _sources(db, data: StudentQuery, student: dict):
+    department = normalize(student["department"])
+    allowed = await rag.fetch_active_documents(db, student["college_id"], department)
+    active_doc_ids = list(allowed.keys())
     matches = await run_in_threadpool(
-        rag.retrieve_sources, data.question, student["college_id"], student["department"]
+        rag.retrieve_sources,
+        data.question,
+        student["college_id"],
+        department,
+        active_doc_ids=active_doc_ids,
     )
-    # A stale vector or a standalone CLI import cannot grant PDF access.
-    ids = [ObjectId(doc.metadata["doc_id"]) for doc in matches
-           if doc.metadata.get("doc_id") and ObjectId.is_valid(doc.metadata["doc_id"])]
-    if not ids:
+    if not allowed or not matches:
         return []
-    scope = {**_active_documents(student), "_id": {"$in": ids}}
-    rows = db.documents.find(scope, {"filename": 1, "department": 1, "academic_year": 1})
-    allowed = {str(row["_id"]): row async for row in rows}
+    # MongoDB is the single source of truth for active documents; verify
+    # tenant and document metadata before any text is sent to Groq.
     authorized = [
         doc for doc in matches
-        if (row := allowed.get(doc.metadata.get("doc_id")))
+        if (row := allowed.get(str(doc.metadata.get("doc_id", ""))))
         and doc.metadata.get("college_id") == student["college_id"]
-        and doc.metadata.get("status") == "active"
-        and all(row[key] == doc.metadata.get(key) for key in ("filename", "department", "academic_year"))
+        and normalize(str(doc.metadata.get("department", ""))) == normalize(row["department"])
+        and all(row[key] == doc.metadata.get(key) for key in ("filename", "academic_year"))
     ]
     return await run_in_threadpool(rag.restore_tables, authorized, upload_directory(student["college_id"]))
 
